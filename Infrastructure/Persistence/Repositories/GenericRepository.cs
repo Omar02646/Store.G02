@@ -74,8 +74,40 @@ namespace Persistence.Repositories
           
         }
 
-       
+        public async Task<IEnumerable<TEntity>> GetAllAsync(ISpecification<TEntity, Tkey> spec, bool TrackChanges = false)
+        {
+           return await ApplySpecification(spec).ToListAsync();
+        }
+
+        public async Task<TEntity?> GetByIdAsync(ISpecification<TEntity, Tkey> spec)
+        {
+            return await ApplySpecification(spec).FirstOrDefaultAsync();
+
+        }
+
+
+
+        private IQueryable<TEntity> ApplySpecification(ISpecification<TEntity, Tkey> spec)
+        {
+
+            return  SpecificationEvaluator.GetQuery<TEntity, Tkey>(_dbContext.Set<TEntity>(), spec);
+                
+                
+         }
+
+        public async Task<int> CountAsync(ISpecification<TEntity, Tkey> spec)
+        {
+            
+            return await ApplySpecification(spec).CountAsync();
+        }
+
+
     }
+
+
+
+
+
 
 
 }

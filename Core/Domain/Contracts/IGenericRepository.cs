@@ -11,10 +11,14 @@ namespace Domain.Contracts
     {
 
 
+
+        Task<int> CountAsync(ISpecification<TEntity,Tkey> spec);
         
         Task<IEnumerable<TEntity>> GetAllAsync(bool TrackChanges = false);
+        Task<IEnumerable<TEntity>> GetAllAsync(ISpecification<TEntity,Tkey> spec,bool TrackChanges = false);
 
         Task<TEntity?> GetByIdAsync(Tkey id);
+        Task<TEntity?> GetByIdAsync(ISpecification<TEntity, Tkey> spec);
 
 
         Task AddAsync(TEntity model);

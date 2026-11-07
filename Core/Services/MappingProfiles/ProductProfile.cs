@@ -17,6 +17,9 @@ namespace Services.MappingProfiles
             CreateMap<Product, ProductDto>()
                 .ForMember(D=>D.BrandName,O=>O.MapFrom(S=>S.ProductBrand.Name))
                 .ForMember(D=>D.TypeName,O=>O.MapFrom(S=>S.ProductType.Name))
+                //.ForMember(D=>D.PictureUrl ,o=>o.MapFrom(s=>$"{configur}/{s.PictureUrl}"))
+                .ForMember(D=>D.PictureUrl ,o=>o.MapFrom<PictureUrlResolver>())
+                
                 ;
            
             

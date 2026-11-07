@@ -1,7 +1,9 @@
 ﻿using AutoMapper;
 using Domain.Contracts;
+using Domain.Exceptions;
 using Domain.Models;
 using Services.Abstractions;
+using Services.Specifications;
 using Shared;
 using System;
 using System.Collections.Generic;
@@ -14,22 +16,32 @@ namespace Services
     public class ProductService(IUnitOfWork unitOfWork,IMapper mapper) : IProductService
     {
 
-        public async Task<IEnumerable<ProductDto>> GetAllProductsAsync()
+        public async Task<PaginationResponse<ProductDto>> GetAllProductsAsync
+            (ProductSpecificationsParemeters specParams)
         {
-           var Products=await unitOfWork.GetRepository<Product,int>().GetAllAsync();
+            var spec = new ProductWithBrandsAndTypesSpecification(specParams);
 
+           var Products=await unitOfWork.GetRepository<Product,int>().GetAllAsync(spec);
+
+            var speccount = new ProductWithCountSpecifications(specParams);
+
+            var count = await unitOfWork.GetRepository<Product, int>().CountAsync(speccount);
 
             var result= mapper.Map<IEnumerable<ProductDto>>(Products);
-
-            return result;
-        }
+         
 
 
-        public async Task<ProductDto?> GetProductByIdAsync(int Id)
+            return new PaginationResponse<ProductDto>(specParams.PageIndex,specParams.PageSize,count,result);
+        } 
+
+
+        public async Task<ProductDto?> GetProductByIdAsync(int id)
         {
-          var Product= await unitOfWork.GetRepository<Product,int>().GetByIdAsync(Id);
+            var spec = new ProductWithBrandsAndTypesSpecification(id);
 
-            if (Product is null) return null;
+            var Product= await unitOfWork.GetRepository<Product,int>().GetByIdAsync(spec);
+
+            if (Product is null) throw new ProductNotFoundException(id);
       
            var result =mapper.Map<ProductDto>(Product);
 
